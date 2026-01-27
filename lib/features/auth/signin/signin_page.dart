@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:rayenglish/core/theme/app_theme.dart';
 import 'package:rayenglish/core/utils/app_validators.dart';
+import 'package:rayenglish/core/utils/responsive_helper.dart';
 import 'package:rayenglish/core/utils/snackbar_helper.dart';
 import 'package:rayenglish/data/controller/auth_controller.dart';
+import 'package:rayenglish/data/providers/theme_provider.dart';
+import 'package:rayenglish/features/home/desktop/home_page_desktop.dart';
 import 'package:rayenglish/widgets/ray_button.dart';
 import 'package:rayenglish/widgets/ray_textfield.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -43,7 +46,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
       if (currentUser != null) {
         if (mounted) {
-          context.go('/dashboard');
+          context.go('/courses');
         }
       }
     } catch (e) {
@@ -60,6 +63,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   }
 
   Widget _buildSelectTab() {
+    final palette = context.palette;
     return Container(
       width: double.infinity,
       height: 55,
@@ -82,7 +86,6 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                     'Регистрация',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -96,7 +99,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             child: GestureDetector(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: palette.secondary,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
@@ -117,6 +120,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: Padding(
@@ -127,9 +131,20 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  '/images/rayeng-light.png',
-                  width: 200,
+                Consumer(
+                  builder: (context, ref, child) {
+                    final themeMode = ref.watch(themeModeProvider.notifier);
+
+                    return GestureDetector(
+                      onTap: () {
+                        themeMode.toggle();
+                      },
+                      child: Image.asset(
+                        '/images/rayeng-light.png',
+                        width: 200,
+                      ),
+                    );
+                  },
                 ),
                 SizedBox(
                   height: 10,
@@ -164,17 +179,20 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                     ],
                   ),
                 ),
-                RayButton(
-                  isLoading: ref.watch(authControllerProvider),
-                  onPressed: () {
-                    String email = _emailController.text.trim();
-                    String password = _passwordController.text.trim();
+                SizedBox(
+                  width: context.screenWidth,
+                  child: RayButton(
+                    isLoading: ref.watch(authControllerProvider),
+                    onPressed: () {
+                      String email = _emailController.text.trim();
+                      String password = _passwordController.text.trim();
 
-                    if (_formKey.currentState!.validate()) {
-                      _signIn(email, password);
-                    }
-                  },
-                  text: 'Войти в аккаунт',
+                      if (_formKey.currentState!.validate()) {
+                        _signIn(email, password);
+                      }
+                    },
+                    text: 'Войти в аккаунт',
+                  ),
                 ),
               ],
             ),

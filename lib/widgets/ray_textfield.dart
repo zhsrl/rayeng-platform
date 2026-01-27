@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:rayenglish/core/theme/app_theme.dart';
+import 'package:rayenglish/features/home/desktop/home_page_desktop.dart';
 
 class RayTextField extends StatefulWidget {
   const RayTextField({
@@ -17,6 +18,8 @@ class RayTextField extends StatefulWidget {
     this.bottomPadding,
     this.validator,
     this.formatters,
+    this.title,
+    this.maxLength,
   });
 
   final String? hintText;
@@ -28,6 +31,8 @@ class RayTextField extends StatefulWidget {
   final bool? isPassword;
   final double? bottomPadding;
   final List<TextInputFormatter>? formatters;
+  final String? title;
+  final int? maxLength;
 
   final bool? enabled;
   final String? Function(String? value)? validator;
@@ -47,87 +52,112 @@ class _RayTextFieldState extends State<RayTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // height: 55,
-      padding: EdgeInsets.only(bottom: widget.bottomPadding ?? 0),
-      margin: EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(15)),
-      child: TextFormField(
-        obscureText: widget.isPassword == false ? false : _obscured,
-        controller: widget.controller,
-        keyboardType: widget.keyboardType,
-        onChanged: widget.onChanged,
-        enabled: widget.enabled,
-        validator: widget.validator,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 16,
+    final palette = context.palette;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.title != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              widget.title!,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          )
+        else
+          SizedBox.shrink(),
+        Container(
+          // height: 55,
+          padding: EdgeInsets.only(bottom: widget.bottomPadding ?? 0),
+          margin: EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(15)),
+          child: TextFormField(
+            obscureText: widget.isPassword == false ? false : _obscured,
+            controller: widget.controller,
+            maxLength: widget.maxLength,
 
-          color: Colors.white,
+            keyboardType: widget.keyboardType,
+            onChanged: widget.onChanged,
+            enabled: widget.enabled,
+            validator: widget.validator,
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 16,
+
+              color: Colors.white,
+            ),
+            maxLines: widget.isPassword == true ? 1 : null,
+            // expands: true,
+            inputFormatters: widget.formatters,
+            // cursorColor: AppColor.white,
+            decoration: InputDecoration(
+              hintMaxLines: 1,
+              suffixIcon: widget.isPassword == true
+                  ? GestureDetector(
+                      onTap: _togglePassword,
+                      child: !_obscured
+                          ? HeroIcon(
+                              HeroIcons.eye,
+                              // color: AppColor.color79,
+                            )
+                          : HeroIcon(
+                              HeroIcons.eyeSlash,
+                              // color: AppColor.color79,
+                            ),
+                    )
+                  : widget.suffixIcon,
+              prefixIcon: widget.prefixIcon,
+              prefixIconColor: AppTheme.borderColor,
+              filled: true,
+
+              fillColor: AppTheme.background,
+              hintStyle: TextStyle(
+                color: AppTheme.borderColor,
+                fontWeight: FontWeight.w500,
+              ),
+
+              hintText: widget.hintText,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 15,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  width: 1,
+                  color: AppTheme.borderColor,
+                ),
+                borderRadius: BorderRadius.circular(15),
+              ),
+
+              border: OutlineInputBorder(
+                borderSide: BorderSide(
+                  width: 1,
+                  color: AppTheme.borderColor,
+                ),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.redAccent),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: palette.primary,
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(15),
+              ),
+            ),
+          ),
         ),
-        maxLines: widget.isPassword == true ? 1 : null,
-        // expands: true,
-        inputFormatters: widget.formatters,
-        // cursorColor: AppColor.white,
-        decoration: InputDecoration(
-          hintMaxLines: 1,
-          suffixIcon: widget.isPassword == true
-              ? GestureDetector(
-                  onTap: _togglePassword,
-                  child: !_obscured
-                      ? HeroIcon(
-                          HeroIcons.eye,
-                          // color: AppColor.color79,
-                        )
-                      : HeroIcon(
-                          HeroIcons.eyeSlash,
-                          // color: AppColor.color79,
-                        ),
-                )
-              : widget.suffixIcon,
-          prefixIcon: widget.prefixIcon,
-          prefixIconColor: AppTheme.borderColor,
-          filled: true,
-
-          fillColor: AppTheme.background,
-          hintStyle: TextStyle(
-            color: AppTheme.borderColor,
-            fontWeight: FontWeight.w500,
-          ),
-
-          hintText: widget.hintText,
-          contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              width: 1,
-              color: AppTheme.borderColor,
-            ),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          border: OutlineInputBorder(
-            borderSide: BorderSide(
-              width: 1,
-              color: AppTheme.borderColor,
-            ),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          disabledBorder: OutlineInputBorder(
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.redAccent),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).primaryColor,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(15),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

@@ -44,6 +44,11 @@ dependencies:
   top_snackbar_flutter: ^3.3.0
   simple_clean_navbar: ^1.0.2
   flutty_heroicons: ^1.1.1
+  cached_network_image: ^3.4.1
+  dashed_border: ^1.0.2
+  image_picker: ^1.2.1
+  image_picker_for_web: ^3.1.1
+  flutter_image_compress: ^2.4.0
 
 dev_dependencies:
   flutter_test:
@@ -71,24 +76,22 @@ flutter:
     - assets/images/student.png
     - assets/images/lock.png
     - assets/images/short-logo.png
+    - assets/images/logo-dark.svg
+    - assets/images/logo-light.svg
+    - assets/images/edu-logo.svg
+    - assets/images/page.png
 
   fonts:
-    - family: NataSans
+    - family: GoogleSans
       fonts:
-        - asset: assets/fonts/NataSans-Light.ttf
-          weight: 300
-        - asset: assets/fonts/NataSans-Regular.ttf
+        - asset: assets/fonts/GoogleSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/NataSans-Medium.ttf
+        - asset: assets/fonts/GoogleSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/NataSans-SemiBold.ttf
+        - asset: assets/fonts/GoogleSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/NataSans-Bold.ttf
+        - asset: assets/fonts/GoogleSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/NataSans-ExtraBold.ttf
-          weight: 800
-        - asset: assets/fonts/NataSans-Black.ttf
-          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

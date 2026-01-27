@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:rayenglish/core/theme/app_theme.dart';
-import 'package:rayenglish/core/utils/responsive_helper.dart';
 
 class RayButton extends StatefulWidget {
-  final VoidCallback onPressed;
+  final Function()? onPressed;
   final String text;
   final bool isLoading;
+  final Color? color;
+
+  final EdgeInsets? margin;
 
   const RayButton({
     super.key,
     required this.onPressed,
     required this.text,
     this.isLoading = false,
+    this.margin,
+    this.color,
   });
 
   @override
@@ -22,19 +26,22 @@ class RayButton extends StatefulWidget {
 class _RayButtonState extends State<RayButton> {
   @override
   Widget build(BuildContext context) {
+    final margin =
+        widget.margin ?? EdgeInsets.only(top: 0, left: 0, right: 0, bottom: 10);
     return Container(
       height: 45,
-      width: context.screenWidth,
-      margin: EdgeInsets.only(
-        bottom: 10,
-      ),
+
+      margin: margin,
       child: ElevatedButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
+
         style: ElevatedButton.styleFrom(
-          disabledBackgroundColor: AppTheme.primaryColor.withAlpha(100),
+          disabledBackgroundColor:
+              widget.color?.withAlpha(100) ??
+              AppTheme.primaryColor.withAlpha(100),
 
           elevation: 0,
-          backgroundColor: AppTheme.primaryColor,
+          backgroundColor: widget.color ?? AppTheme.primaryColor,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(15),

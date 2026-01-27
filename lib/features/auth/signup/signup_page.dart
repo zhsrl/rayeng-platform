@@ -5,6 +5,7 @@ import 'package:heroicons/heroicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:rayenglish/core/theme/app_theme.dart';
 import 'package:rayenglish/core/utils/app_validators.dart';
+import 'package:rayenglish/core/utils/responsive_helper.dart';
 import 'package:rayenglish/core/utils/snackbar_helper.dart';
 import 'package:rayenglish/data/controller/auth_controller.dart';
 import 'package:rayenglish/widgets/ray_button.dart';
@@ -296,14 +297,17 @@ class _SignInPageState extends ConsumerState<SignUpPage> {
                   ),
                 ),
 
-                RayButton(
-                  isLoading: ref.watch(authControllerProvider),
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      _selectAccountTypeDialog();
-                    }
-                  },
-                  text: 'Зарегистрироваться',
+                SizedBox(
+                  width: context.screenWidth,
+                  child: RayButton(
+                    isLoading: ref.watch(authControllerProvider),
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        _selectAccountTypeDialog();
+                      }
+                    },
+                    text: 'Зарегистрироваться',
+                  ),
                 ),
               ],
             ),

@@ -1,12 +1,25 @@
+// lib/features/home/desktop/home_page_desktop.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:rayenglish/core/theme/app_theme.dart';
-import 'package:rayenglish/core/utils/responsive_helper.dart';
-import 'package:rayenglish/features/home/desktop/pages/courses_view_desktop.dart';
-import 'package:rayenglish/features/home/desktop/pages/students_view_desktop.dart';
+import 'package:rayenglish/data/providers/theme_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/responsive_helper.dart';
+import '../../admin/courses/screens/courses_screen.dart';
+
+extension BuildContextTheme on BuildContext {
+  AppPalette get palette => Theme.of(this).extension<AppPalette>()!;
+}
 
 class HomeDesktopView extends StatefulWidget {
-  const HomeDesktopView({super.key});
+  const HomeDesktopView({
+    super.key,
+    this.child,
+  });
+
+  final Widget? child;
 
   @override
   State<HomeDesktopView> createState() => _HomeDesktopViewState();
@@ -14,46 +27,152 @@ class HomeDesktopView extends StatefulWidget {
 
 class _HomeDesktopViewState extends State<HomeDesktopView> {
   int _selectedIndex = 0;
+  bool _isExtended = false;
 
   final List<Widget> _pages = [
-    CoursesViewDesktop(),
-    StudentsViewDesktop(),
-    CoursesViewDesktop(),
-    CoursesViewDesktop(),
+    const CoursesScreen(),
+    const Center(
+      child: Text('Студенты', style: TextStyle(color: Colors.white)),
+    ),
+    const Center(
+      child: Text('Классы', style: TextStyle(color: Colors.white)),
+    ),
+    const Center(
+      child: Text('Настройки', style: TextStyle(color: Colors.white)),
+    ),
   ];
+
+  int _getSelectedIndex(String location) {
+    if (location.startsWith('/courses')) return 0;
+
+    return 0;
+  }
+
+  void _onItemTapped(int index, BuildContext context) {
+    switch (index) {
+      case 0:
+        context.go('/courses');
+        break;
+      case 1:
+        context.go('/courses');
+        break;
+      case 2:
+        context.go('/courses');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.background,
+    final palette = context.palette;
+    final brightness = Theme.of(context).brightness;
 
+    final String location = GoRouterState.of(context).uri.path;
+
+    return Scaffold(
+      backgroundColor: palette.background,
       body: Row(
         children: [
           NavigationRail(
-            extended: false,
-            backgroundColor: AppTheme.background,
-            minWidth: 100,
+            extended: _isExtended,
+            backgroundColor: palette.secondary,
+            indicatorColor: palette.primary,
+            minWidth: 70,
             minExtendedWidth: 250,
+
             selectedLabelTextStyle: TextStyle(
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: palette.primary,
 
-              fontFamily: 'NataSans',
+              fontFamily: 'GoogleSans',
             ),
             unselectedLabelTextStyle: TextStyle(
-              color: AppTheme.borderColor,
-              fontSize: 18,
-              fontFamily: 'NataSans',
+              color: palette.text.withAlpha(200),
+
+              fontFamily: 'GoogleSans',
             ),
-            labelType: NavigationRailLabelType.selected,
-            groupAlignment: 0,
-            destinations: const [
+
+            useIndicator: true,
+            groupAlignment: -0.9,
+            leading: !_isExtended
+                ? Consumer(
+                    builder: (context, ref, child) {
+                      final themeMode = ref.watch(themeModeProvider.notifier);
+                      return GestureDetector(
+                        onLongPress: () {
+                          themeMode.toggle();
+                        },
+                        onTap: () {
+                          if (context.mounted) {
+                            setState(() {
+                              _isExtended = true;
+                            });
+                          }
+                        },
+                        child: SvgPicture.asset(
+                          'images/edu-logo.svg',
+                          width: 45,
+                        ),
+                      );
+                    },
+                  )
+                : Container(
+                    width: 250,
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          brightness == Brightness.dark
+                              ? 'images/logo-dark.svg'
+                              : 'images/logo-light.svg',
+                          width: 100,
+                        ),
+                        Consumer(
+                          builder: (context, ref, child) {
+                            final themeMode = ref.watch(
+                              themeModeProvider.notifier,
+                            );
+                            return IconButton(
+                              onLongPress: () {
+                                themeMode.toggle();
+                              },
+                              onPressed: () {
+                                setState(() {
+                                  _isExtended = false;
+                                });
+                              },
+                              icon: HeroIcon(
+                                HeroIcons.window,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+            // groupAlignment: 0,
+            destinations: [
               NavigationRailDestination(
                 icon: HeroIcon(
                   HeroIcons.bookOpen,
                   style: HeroIconStyle.solid,
                 ),
+
                 selectedIcon: HeroIcon(HeroIcons.bookOpen),
+
                 label: Text('Курсы'),
+              ),
+              NavigationRailDestination(
+                icon: HeroIcon(
+                  HeroIcons.academicCap,
+                  style: HeroIconStyle.solid,
+                ),
+
+                selectedIcon: HeroIcon(HeroIcons.academicCap),
+                label: Text('Студенты'),
               ),
               NavigationRailDestination(
                 icon: HeroIcon(
@@ -61,15 +180,7 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
                   style: HeroIconStyle.solid,
                 ),
                 selectedIcon: HeroIcon(HeroIcons.archiveBox),
-                label: Text('Классы'),
-              ),
-              NavigationRailDestination(
-                icon: HeroIcon(
-                  HeroIcons.academicCap,
-                  style: HeroIconStyle.solid,
-                ),
-                selectedIcon: HeroIcon(HeroIcons.academicCap),
-                label: Text('Ученики'),
+                label: Text('Группы'),
               ),
               NavigationRailDestination(
                 icon: HeroIcon(
@@ -80,15 +191,14 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
                 label: Text('Настройки'),
               ),
             ],
-
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (int index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
+            selectedIndex: _getSelectedIndex(location),
+            // onDestinationSelected: (int index) {
+            //   setState(() {
+            //     _selectedIndex = index;
+            //   });
+            // },
+            onDestinationSelected: (index) => _onItemTapped(index, context),
           ),
-
           Expanded(
             child: Center(
               child: Padding(
@@ -101,18 +211,24 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
                     maxHeight: context.screenHeight,
                   ),
                   child: Container(
-                    padding: EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(28),
+                    clipBehavior: Clip.none,
+
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(30),
                       ),
-                      border: Border.all(
-                        width: 1,
-                        color: AppTheme.borderColor,
+                      border: Border(
+                        top: BorderSide(width: 1, color: AppTheme.borderColor),
+                        left: BorderSide(width: 1, color: AppTheme.borderColor),
+                        right: BorderSide(
+                          width: 1,
+                          color: AppTheme.borderColor,
+                        ),
                       ),
-                      color: AppTheme.accent1,
+                      color: palette.secondary,
                     ),
-                    child: _pages.elementAt(_selectedIndex),
+                    child: widget.child,
                   ),
                 ),
               ),
