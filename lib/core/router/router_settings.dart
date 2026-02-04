@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rayenglish/core/router/adapive_page.dart';
 import 'package:rayenglish/features/admin/courses/screens/courses_screen.dart';
 import 'package:rayenglish/features/admin/lessons/screens/lesson_detail_screen.dart';
+import 'package:rayenglish/features/admin/lessons/screens/lesson_editor_screen.dart';
 import 'package:rayenglish/features/admin/modules/screens/module_detail_screen.dart';
 import 'package:rayenglish/features/admin/sections/screens/section_detail_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -58,7 +59,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           return VerifyOtpPage(email: email);
         },
       ),
-
+      GoRoute(
+        path: '/lesson-edit/:lessonId',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['lessonId'];
+          return adaptivePage(
+            context: context,
+            child: LessonEditorScreen(lessonId: id),
+          );
+        },
+      ),
       ShellRoute(
         builder: (context, state, child) {
           return HomePage(

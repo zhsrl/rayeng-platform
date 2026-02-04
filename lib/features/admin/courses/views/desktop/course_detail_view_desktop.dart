@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:rayenglish/data/controller/course_controller.dart';
+import 'package:rayenglish/core/utils/responsive_helper.dart';
+import 'package:rayenglish/data/providers/lesson_provider.dart';
+
 import 'package:rayenglish/features/admin/courses/widgets/shared/course_settings_dialog.dart';
+import 'package:rayenglish/features/admin/courses/widgets/shared/module_card.dart';
 import 'package:rayenglish/features/admin/courses/widgets/shared/reorderable_module_list.dart';
 import 'package:rayenglish/features/home/desktop/home_page_desktop.dart';
 import '../../../../../core/theme/app_theme.dart';
@@ -29,9 +32,12 @@ class _CourseDetailViewDesktopState
     extends ConsumerState<CourseDetailViewDesktop> {
   final _moduleController = TextEditingController();
 
+  final _lessonTitleController = TextEditingController();
+
   @override
   void dispose() {
     _moduleController.dispose();
+    _lessonTitleController.dispose();
     super.dispose();
   }
 
@@ -73,6 +79,91 @@ class _CourseDetailViewDesktopState
                   }
                 },
                 text: 'Создать',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showCreateLessonDialog(String moduleId) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppTheme.background,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Создать модуль',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+              ),
+            ),
+            ListenableBuilder(
+              listenable: _lessonTitleController,
+              builder: (context, child) {
+                return Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: AppTheme.primaryColor,
+                  ),
+                  child: Center(
+                    child: Text(
+                      _lessonTitleController.text.isNotEmpty
+                          ? _lessonTitleController.text[0].toUpperCase()
+                          : '',
+                      style: TextStyle(
+                        color: AppTheme.primaryColorInner,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RayTextField(
+                controller: _lessonTitleController,
+                onChanged: (value) {
+                  setState(() {});
+                },
+                hintText: 'Название урока',
+              ),
+
+              SizedBox(
+                width: context.screenWidth,
+                child: RayButton(
+                  onPressed: () async {
+                    if (_lessonTitleController.text.isEmpty) return;
+                    final repository = ref.read(lessonRepositoryProvider);
+                    final modules = await ref.read(
+                      lessonsProvider(moduleId).future,
+                    );
+                    await repository.createLesson(
+                      moduleId: moduleId,
+                      title: _lessonTitleController.text,
+                      orderIndex: modules.length,
+                    );
+                    ref.invalidate(lessonsProvider(moduleId));
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      _lessonTitleController.clear();
+                    }
+                  },
+                  text: 'Создать',
+                ),
               ),
             ],
           ),
@@ -197,22 +288,70 @@ class _CourseDetailViewDesktopState
               const SizedBox(height: 16),
               modulesAsync.when(
                 data: (modules) => modules.isEmpty
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(48.0),
-                          child: Text(
-                            'Нет модулей',
-                            style: TextStyle(color: Colors.white),
+                    ? Center(
+                        child: InkWell(
+                          onTap: _showCreateModuleDialog,
+                          borderRadius: BorderRadius.circular(20),
+
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(20),
+                              border: DashedBorder(
+                                color: palette.borderColor,
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Добавить новый модуль',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       )
                     : Column(
                         children: [
-                          ReorderableModuleList(
-                            modules: modules,
-                            courseId: widget.courseId,
-                            onModuleTap: (moduleId) {
-                              context.push('/modules/$moduleId');
+                          ListView.builder(
+                            itemCount: modules.length,
+                            shrinkWrap: true,
+                            reverse: true,
+                            itemBuilder: (context, index) {
+                              final module = modules[index];
+                              final lessonsAsync = ref.watch(
+                                lessonsProvider(module.id),
+                              );
+                              return lessonsAsync.when(
+                                data: (lessons) {
+                                  return ModuleCard(
+                                    order: index + 1,
+                                    module: module,
+                                    lessons: lessons,
+                                    onLessonCreateTap: () =>
+                                        _showCreateLessonDialog(module.id),
+
+                                    courseId: widget.courseId,
+                                    onModuleTap: (moduleId) {
+                                      context.push('/modules/$moduleId');
+                                    },
+                                  );
+                                },
+                                error: (er, st) {
+                                  return Center(
+                                    child: Text(
+                                      'Ошибка при загрузке уроков: $er',
+                                    ),
+                                  );
+                                },
+                                loading: () {
+                                  return SizedBox.shrink();
+                                },
+                              );
                             },
                           ),
                           InkWell(

@@ -1,16 +1,16 @@
 class Lesson {
-  final String id;
-  final String moduleId;
-  final String title;
-  final int orderIndex;
-  final DateTime createdAt;
+  final String? id;
+  final String? moduleId;
+  final String? title;
+  final int? orderIndex;
+  final DateTime? createdAt;
 
   Lesson({
-    required this.id,
-    required this.moduleId,
-    required this.title,
-    required this.orderIndex,
-    required this.createdAt,
+    this.id,
+    this.moduleId,
+    this.title,
+    this.orderIndex,
+    this.createdAt,
   });
 
   factory Lesson.fromJson(Map<String, dynamic> json) => Lesson(
@@ -26,6 +26,6 @@ class Lesson {
     'module_id': moduleId,
     'title': title,
     'order_index': orderIndex,
-    'created_at': createdAt.toIso8601String(),
+    'created_at': createdAt?.toIso8601String(),
   };
 }

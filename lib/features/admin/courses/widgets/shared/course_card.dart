@@ -31,7 +31,7 @@ class _CourseCardState extends State<CourseCard> {
         });
       },
       child: AnimatedScale(
-        scale: _onHover ? 1.02 : 1,
+        scale: _onHover ? 0.95 : 1,
         duration: Duration(milliseconds: 100),
         child: GestureDetector(
           onTap: () => context.push('/courses/${widget.course.id}'),

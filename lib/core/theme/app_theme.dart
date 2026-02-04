@@ -81,8 +81,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   static const dark = AppPalette(
     primary: Color(0xFF6750A4),
-    background: Color(0xFF131314),
-    secondary: Color(0xFF1E2021),
+    background: Color(0xFF141416),
+    // secondary: Color(0xFF1E2021),
+    secondary: Color(0xFF242426),
     accent1: Color(0xFF1F2021),
     borderColor: Color.fromARGB(255, 56, 56, 56),
     text: Colors.white,
@@ -93,7 +94,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   static const light = AppPalette(
     primary: Color(0xFF6750A4),
     secondary: Color(0xfff1f2f7),
-    background: Color(0xffffffff),
+    // background: Color(0xffffffff),
+    background: Color(0xFF161617),
     accent1: Color(0xFFF5F5F5),
     borderColor: Color(0xFFE0E0E0),
     text: Colors.black,

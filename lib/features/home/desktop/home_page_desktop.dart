@@ -26,21 +26,7 @@ class HomeDesktopView extends StatefulWidget {
 }
 
 class _HomeDesktopViewState extends State<HomeDesktopView> {
-  int _selectedIndex = 0;
   bool _isExtended = false;
-
-  final List<Widget> _pages = [
-    const CoursesScreen(),
-    const Center(
-      child: Text('Студенты', style: TextStyle(color: Colors.white)),
-    ),
-    const Center(
-      child: Text('Классы', style: TextStyle(color: Colors.white)),
-    ),
-    const Center(
-      child: Text('Настройки', style: TextStyle(color: Colors.white)),
-    ),
-  ];
 
   int _getSelectedIndex(String location) {
     if (location.startsWith('/courses')) return 0;
@@ -218,14 +204,14 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(30),
                       ),
-                      border: Border(
-                        top: BorderSide(width: 1, color: AppTheme.borderColor),
-                        left: BorderSide(width: 1, color: AppTheme.borderColor),
-                        right: BorderSide(
-                          width: 1,
-                          color: AppTheme.borderColor,
-                        ),
-                      ),
+                      // border: Border(
+                      //   top: BorderSide(width: 1, color: AppTheme.borderColor),
+                      //   left: BorderSide(width: 1, color: AppTheme.borderColor),
+                      //   right: BorderSide(
+                      //     width: 1,
+                      //     color: AppTheme.borderColor,
+                      //   ),
+                      // ),
                       color: palette.secondary,
                     ),
                     child: widget.child,

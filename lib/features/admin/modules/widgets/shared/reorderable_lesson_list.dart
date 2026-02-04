@@ -69,7 +69,7 @@ class _ReorderableLessonListState extends ConsumerState<ReorderableLessonList> {
         final lesson = _lessons[index];
         return InkWell(
           key: ValueKey(lesson.id),
-          onTap: () => widget.onLessonTap(lesson.id),
+          onTap: () => widget.onLessonTap(lesson.id!),
           child: Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(20),
@@ -88,7 +88,7 @@ class _ReorderableLessonListState extends ConsumerState<ReorderableLessonList> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
-                    lesson.title,
+                    lesson.title ?? '',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -163,7 +163,7 @@ class _LessonItemState extends State<_LessonItem> {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  widget.lesson.title,
+                  widget.lesson.title ?? '',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,

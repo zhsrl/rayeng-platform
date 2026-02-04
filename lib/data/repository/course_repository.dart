@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:rayenglish/data/model/course.dart';
 import 'package:rayenglish/data/service/supabase_service.dart';
 
